@@ -585,8 +585,14 @@
   }
 
   function pickQuestion() {
-    var pool = D.QUESTIONS.filter(function (q) { return S.recent.indexOf(q.q) < 0; });
-    if (!pool.length) { S.recent = []; pool = D.QUESTIONS.slice(); }
+    var source = D.QUESTIONS;
+    /* 开了 DeepSeek 代理就混进一批自动出的新题（没有就纯内置题库） */
+    if (window.AIQ && window.AIQ.ready()) {
+      source = D.QUESTIONS.concat(window.AIQ.list());
+      if (window.AIQ.count() < 12) window.AIQ.refill(12);
+    }
+    var pool = source.filter(function (q) { return S.recent.indexOf(q.q) < 0; });
+    if (!pool.length) { S.recent = []; pool = source.slice(); }
     var weak = weakestCat();
     if (weak && Math.random() < 0.5) {
       var sub = pool.filter(function (q) { return q.c === weak; });

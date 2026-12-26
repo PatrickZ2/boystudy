@@ -70,6 +70,22 @@ git push -u origin main
 第一次 push 会弹 GitHub 登录窗口，登录后 Actions 自动发布，地址形如
 `https://patrickz2.github.io/boystudy/`。
 
+## 可选：接 DeepSeek 动态出题
+
+内置 90 题够用；如果想让孩子每次都遇到新题，可以开这个开关（默认关闭，离线不影响）。
+
+```powershell
+# 1) key 只放在本机环境变量里，别写进代码/仓库
+$env:DEEPSEEK_API_KEY = "sk-xxxx"
+# 2) 零依赖，有 Node 18+ 就能跑
+node ai-proxy/server.js        # http://127.0.0.1:8787/health
+# 3) 游戏地址后面加 ?ai=1
+```
+
+- 代理会把 AI 出的题严格校验（三选项、唯一正确项、分类合法）后再交给游戏；出题的难度提示词锁死在一年级。
+- 前端 `js/ai-questions.js` 只认本机 `127.0.0.1` 代理，**永远不会包含 key**；拉到的新题会缓存进 localStorage，断网继续用。
+- 控制台里 `AIQ.enable()` / `AIQ.disable()` / `AIQ.count()` 可随时开关和查看。
+
 ## 目录
 
 ```
@@ -79,6 +95,8 @@ js/data.js            章节 / 敌人 / 技能 / 90 道题
 js/sprites.js         角色帧表与序列帧循环播放
 js/game.js            地图探索、战斗回合、剧情、存档
 js/audio.js           音效合成 + 分角色音色 + TTS
+js/ai-questions.js    可选：从本机代理拉 AI 新题
+ai-proxy/server.js    可选：DeepSeek 代理（key 在环境变量里）
 assets/char/          角色全帧（webp，透明底）
 assets/bg/            10 张场景底图（1920×1080 webp）
 ```
