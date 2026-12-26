@@ -1,0 +1,7 @@
+# 开发过程的中间产物，不进仓库
+_frames/
+_v1_backup/
+_art_pilot/
+*.zip
+Thumbs.db
+.DS_Store

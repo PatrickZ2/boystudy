@@ -1,0 +1,535 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>小焰龙与充电伙伴｜儿童启蒙游戏设计文档与本地生成可行性评估</title>
+<style>
+:root{
+  --ink:#1b2333; --ink2:#42506b; --ink3:#6b7a99;
+  --line:#e3e8f2; --line2:#eef2f9; --bg:#f5f7fc; --card:#fff;
+  --brand:#4f46e5; --violet:#7c3aed; --cyan:#0891b2; --amber:#c2740a;
+  --green:#0f8a5f; --red:#d94b4b;
+  --radius:14px; --sidebar-w:274px;
+  --shadow:0 1px 2px rgba(27,35,51,.04), 0 8px 24px -12px rgba(27,35,51,.12);
+}
+html{scroll-behavior:smooth;}
+body{margin:0;background:var(--bg);color:var(--ink);
+  font-family:"Inter","Segoe UI",system-ui,"Microsoft YaHei","PingFang SC",sans-serif;
+  font-size:15.5px;line-height:1.78;}
+.sidebar{position:fixed;top:0;left:0;bottom:0;width:var(--sidebar-w);
+  background:#fff;border-right:1px solid var(--line);z-index:100;
+  display:flex;flex-direction:column;overflow-y:auto;}
+.sb-head{padding:22px 20px 16px;border-bottom:1px solid var(--line2);}
+.sb-tag{display:inline-block;font-size:11px;letter-spacing:.08em;color:var(--brand);
+  background:#eef0ff;padding:3px 9px;border-radius:99px;font-weight:700;}
+.sb-title{font-size:17px;font-weight:800;line-height:1.4;margin:10px 0 4px;color:var(--ink);}
+.sb-sub{font-size:12px;color:var(--ink3);line-height:1.5;}
+.sb-nav{padding:12px 12px 20px;flex:1;}
+.sb-nav a{display:flex;gap:9px;padding:7.5px 11px;border-radius:9px;
+  color:var(--ink2);text-decoration:none;font-size:13.5px;border-left:2.5px solid transparent;
+  margin-bottom:2px;transition:background .15s,color .15s;}
+.sb-nav a:hover{background:var(--line2);}
+.sb-nav a.active{background:#eef0ff;color:var(--brand);font-weight:700;border-left-color:var(--brand);}
+.sb-nav .num{font-size:11.5px;color:var(--ink3);font-weight:700;min-width:20px;padding-top:2px;}
+.sb-nav a.active .num{color:var(--brand);}
+.sb-foot{padding:14px 20px;border-top:1px solid var(--line2);font-size:11.5px;color:var(--ink3);}
+main{margin-left:var(--sidebar-w);}
+.wrap{max-width:1020px;margin:0 auto;padding:0 42px 90px;}
+.hero{padding:52px 0 34px;}
+.hero h1{font-size:30px;line-height:1.35;margin:0 0 12px;letter-spacing:-.02em;}
+.hero .desc{font-size:16px;color:var(--ink2);max-width:760px;margin:0 0 20px;}
+.meta{display:flex;flex-wrap:wrap;gap:8px;}
+.meta span{font-size:12.5px;color:var(--ink2);background:#fff;border:1px solid var(--line);
+  padding:4px 11px;border-radius:99px;}
+section{padding:48px 0 12px;border-top:1px solid var(--line);scroll-margin-top:20px;}
+h2{font-size:23px;line-height:1.4;margin:0 0 10px;display:flex;align-items:center;gap:12px;letter-spacing:-.01em;}
+h2 .num{font-size:13px;font-weight:800;color:#fff;background:var(--brand);
+  width:34px;height:34px;border-radius:10px;display:inline-flex;align-items:center;justify-content:center;flex:none;}
+h3{font-size:17px;margin:28px 0 10px;display:flex;align-items:center;gap:9px;color:var(--ink);}
+h3 .dot{width:8px;height:8px;border-radius:50%;background:var(--cyan);flex:none;}
+.lead{color:var(--ink2);font-size:15px;margin:0 0 18px;max-width:860px;}
+p{margin:0 0 13px;}
+ul,ol{margin:0 0 15px;padding-left:22px;}
+li{margin:5px 0;}
+figure{margin:22px 0 26px;}
+figure svg{display:block;width:100%;height:auto;border:1px solid var(--line);border-radius:12px;background:#fff;}
+figcaption{font-size:12.5px;color:var(--ink3);text-align:center;margin-top:8px;}
+.tbl{width:100%;border-collapse:collapse;background:#fff;border:1px solid var(--line);
+  border-radius:12px;overflow:hidden;font-size:13.8px;margin:16px 0 22px;box-shadow:var(--shadow);}
+.tbl th{background:#f8f9fd;color:var(--ink2);text-align:left;font-weight:700;
+  padding:10px 13px;border-bottom:1px solid var(--line);white-space:nowrap;}
+.tbl td{padding:10px 13px;border-bottom:1px solid var(--line2);vertical-align:top;color:var(--ink2);}
+.tbl tr:last-child td{border-bottom:none;}
+.tbl td strong{color:var(--ink);}
+.callout{background:#fff;border:1px solid var(--line);border-left:4px solid var(--brand);
+  border-radius:10px;padding:14px 18px;margin:16px 0 22px;box-shadow:var(--shadow);}
+.callout .lbl{font-size:12px;font-weight:800;letter-spacing:.05em;color:var(--brand);margin-bottom:4px;}
+.callout.tip{border-left-color:var(--green);} .callout.tip .lbl{color:var(--green);}
+.callout.warn{border-left-color:var(--amber);} .callout.warn .lbl{color:var(--amber);}
+.callout.danger{border-left-color:var(--red);} .callout.danger .lbl{color:var(--red);}
+.cards{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px;margin:16px 0 22px;}
+.card{background:#fff;border:1px solid var(--line);border-radius:12px;padding:16px 18px;box-shadow:var(--shadow);}
+.card h4{margin:0 0 6px;font-size:15px;color:var(--ink);}
+.card p{font-size:13.5px;color:var(--ink2);margin:0;}
+.card .k{display:inline-block;font-size:11px;font-weight:800;color:var(--brand);
+  background:#eef0ff;padding:2px 8px;border-radius:99px;margin-bottom:8px;}
+.prompt{background:#1e2436;color:#e8ecf8;border-radius:10px;padding:15px 18px;
+  font-family:"Cascadia Code",Consolas,monospace;font-size:12.8px;line-height:1.65;
+  white-space:pre-wrap;margin:12px 0 20px;overflow-x:auto;}
+.prompt .lbl{display:block;font-family:"Microsoft YaHei",sans-serif;font-size:11px;
+  letter-spacing:.06em;color:#93a4d1;margin-bottom:8px;font-weight:700;}
+.stage{background:#fff;border:1px solid var(--line);border-radius:12px;padding:18px 20px;
+  margin:14px 0 18px;box-shadow:var(--shadow);}
+.stage .top{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:8px;}
+.stage .badge{font-size:11px;font-weight:800;color:#fff;background:var(--brand);
+  padding:3px 10px;border-radius:99px;letter-spacing:.05em;}
+.stage .cost{font-size:12px;color:var(--ink3);}
+.stage h4{margin:0;font-size:16px;}
+.badge-ok{display:inline-block;font-size:11.5px;font-weight:700;color:var(--green);background:#e6f7f0;padding:2px 8px;border-radius:99px;}
+.badge-mid{display:inline-block;font-size:11.5px;font-weight:700;color:var(--amber);background:#fff4e5;padding:2px 8px;border-radius:99px;}
+.badge-no{display:inline-block;font-size:11.5px;font-weight:700;color:var(--red);background:#fdeeee;padding:2px 8px;border-radius:99px;}
+.menu-btn{position:fixed;top:14px;left:14px;z-index:120;display:none;
+  width:40px;height:40px;border:1px solid var(--line);border-radius:10px;background:#fff;
+  align-items:center;justify-content:center;cursor:pointer;font-size:18px;color:var(--ink);}
+@media (max-width:900px){
+  .sidebar{transform:translateX(-100%);transition:.25s;}
+  .sidebar.open{transform:none;}
+  main{margin-left:0;}
+  .menu-btn{display:flex;}
+  .wrap{padding:0 20px 70px;}
+  .cards{grid-template-columns:1fr;}
+}
+@media (min-width:901px){.menu-btn{display:none!important;}}
+</style>
+</head>
+<body>
+<button class="menu-btn" aria-label="打开导航">☰</button>
+<aside class="sidebar" id="sidebar">
+  <div class="sb-head">
+    <span class="sb-tag">GAME DESIGN SPEC</span>
+    <div class="sb-title">小焰龙与充电伙伴</div>
+    <div class="sb-sub">儿童恐龙养成启蒙游戏<br>设计文档与本地生成可行性评估</div>
+  </div>
+  <nav class="sb-nav" id="nav">
+    <a href="#overview"><span class="num">01</span>项目概述与参考拆解</a>
+    <a href="#loop"><span class="num">02</span>玩法循环与场景流转</a>
+    <a href="#ui"><span class="num">03</span>界面与交互设计</a>
+    <a href="#modules"><span class="num">04</span>功能模块规格</a>
+    <a href="#data"><span class="num">05</span>数据与数值设计</a>
+    <a href="#art"><span class="num">06</span>美术与音效方案</a>
+    <a href="#feasibility"><span class="num">07</span>本地生成可行性评估</a>
+    <a href="#plan"><span class="num">08</span>分阶段实施计划</a>
+    <a href="#appendix"><span class="num">09</span>关键帧证据与待确认项</a>
+  </nav>
+  <div class="sb-foot">依据 66.65 秒参考视频与截图整理<br>信息截止：2026-12-25</div>
+</aside>
+<main>
+<div class="wrap">
+  <div class="hero">
+    <h1>小焰龙与充电伙伴<br>游戏设计文档与本地生成可行性评估</h1>
+    <p class="desc">基于参考视频（66.65 秒竖屏实拍）与随附截图，拆解这款用 AI 编程工具为儿童定制的恐龙养成启蒙网页游戏，给出可直接落地的功能规格、数据结构、美术音效方案，以及在本机离线生成与运行的完整可行性结论。</p>
+    <div class="meta">
+      <span>参考来源：短视频实拍 + 截图</span>
+      <span>目标用户：3–8 岁儿童 / 亲子共玩</span>
+      <span>形态：平板横屏网页游戏</span>
+      <span>结论：本地可生成、可离线运行</span>
+    </div>
+  </div>
+
+  <section id="overview">
+    <h2><span class="num">01</span>项目概述与参考拆解</h2>
+    <p class="lead">参考视频中的游戏由家长借助 Codex 一类 AI 编程工具为儿子制作，运行在平板浏览器的本地地址上。它把「宠物养成 + 回合制战斗 + 学前启蒙题」缝合成一条低挫败、强正反馈的亲子循环，画面采用明亮的手绘卡通风格。</p>
+    <div class="cards">
+      <div class="card"><span class="k">主角</span><h4>小焰龙（Lv.2 起）</h4><p>橙红色小恐龙，背生淡黄色骨板与青绿色叶翼，火属性。拥有 HP、星级、经验与 4 个火系技能，是孩子的主要代入角色。</p></div>
+      <div class="card"><span class="k">伙伴</span><h4>叶轮兔 / 机器猫伙伴</h4><p>白色带绿色大耳、轮子与发光屏的机械小宠，血量约 25、等级 Lv.4。既是战斗对手，也是需要「电池充电」的养成对象。</p></div>
+      <div class="card"><span class="k">核心学习</span><h4>拼音、识字、图形、常识</h4><p>题目以三选一大按钮呈现，带语音朗读喇叭，如「恐龙的『龙』」选 ye / lóng / lún；另有水果识别、颜色推理、自然现象等题。</p></div>
+      <div class="card"><span class="k">奖励</span><h4>经验、星星徽章、充电盒</h4><p>战斗胜利升到 Lv.4、获得经验与能量；打开草丛宝箱得到电池与充电盒，为机器伙伴补充电量，并推动地图章节进度（2/6、3/6）。</p></div>
+    </div>
+    <h3><span class="dot"></span>从视频还原的设计意图</h3>
+    <ul>
+      <li>学习不是独立模块，而是嵌在「打怪、开宝箱、救伙伴」的故事动作里，孩子为了推进剧情主动答题。</li>
+      <li>每次交互只有一个明确动作：点一张大卡片、点一个技能、按摇杆走一步，适配幼儿精细动作能力。</li>
+      <li>容错极高：答错不扣血、不失败，战斗必胜导向，星级与经验只增不减，情绪体验始终正向。</li>
+      <li>场景与 UI 视觉密度高但分区清晰：上 2/3 是卡通演出舞台，下 1/3 是奶油色圆角操作盘。</li>
+    </ul>
+    <div class="callout tip"><div class="lbl">核心结论</div>这款游戏的本质是「浏览器单页应用 + Canvas/DOM 渲染 + 本地存档」，技术门槛不高，最值钱的是卡通美术素材与适龄题库。本机完全具备离线开发与运行条件；唯一需要外部协助的是高质量手绘风格插画，可采用「一次生成、打包本地、永久离线」的方式解决。</div>
+  </section>
+
+  <section id="loop">
+    <h2><span class="num">02</span>玩法循环与场景流转</h2>
+    <p class="lead">游戏由两层循环驱动：外层是地图探索与章节推进，内层是「遭遇 → 战斗 → 启蒙答题 → 结算奖励」。见图 1、图 2。</p>
+    <figure>
+      <svg viewBox="0 0 1000 380" role="img" aria-label="外层探索与内层战斗答题的玩法闭环流程图">
+        <defs>
+          <marker id="ar" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0 L10 5 L0 10 z" fill="#4f46e5"/></marker>
+          <marker id="ar2" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0 L10 5 L0 10 z" fill="#0891b2"/></marker>
+        </defs>
+        <rect x="0" y="0" width="1000" height="380" fill="#ffffff"/>
+        <text x="32" y="36" font-family="Inter, Microsoft YaHei, sans-serif" font-size="15" font-weight="700" fill="#1b2333">外层循环：探索与成长</text>
+        <rect x="32" y="54" width="936" height="132" rx="14" fill="#f7f8ff" stroke="#e3e8f2"/>
+        <rect x="56" y="82" width="152" height="76" rx="12" fill="#eef0ff" stroke="#4f46e5" stroke-width="1.5"/>
+        <text x="132" y="114" text-anchor="middle" font-family="Inter, Microsoft YaHei, sans-serif" font-size="16" font-weight="700" fill="#3730a3">风笛草原</text>
+        <text x="132" y="138" text-anchor="middle" font-family="Inter, Microsoft YaHei, sans-serif" font-size="12" fill="#6b7a99">摇杆移动 / 章节 2/6</text>
+        <rect x="266" y="82" width="152" height="76" rx="12" fill="#eef0ff" stroke="#4f46e5" stroke-width="1.5"/>
+        <text x="342" y="114" text-anchor="middle" font-family="Inter, Microsoft YaHei, sans-serif" font-size="16" font-weight="700" fill="#3730a3">触发遭遇</text>
+        <text x="342" y="138" text-anchor="middle" font-family="Inter, Microsoft YaHei, sans-serif" font-size="12" fill="#6b7a99">靠近伙伴 / 爪印键</text>
+        <rect x="476" y="82" width="152" height="76" rx="12" fill="#eef0ff" stroke="#4f46e5" stroke-width="1.5"/>
+        <text x="552" y="114" text-anchor="middle" font-family="Inter, Microsoft YaHei, sans-serif" font-size="16" font-weight="700" fill="#3730a3">开宝箱充电</text>
+        <text x="552" y="138" text-anchor="middle" font-family="Inter, Microsoft YaHei, sans-serif" font-size="12" fill="#6b7a99">电池 / 星星徽章</text>
+        <rect x="686" y="82" width="152" height="76" rx="12" fill="#eef0ff" stroke="#4f46e5" stroke-width="1.5"/>
+        <text x="762" y="114" text-anchor="middle" font-family="Inter, Microsoft YaHei, sans-serif" font-size="16" font-weight="700" fill="#3730a3">升级与解锁</text>
+        <text x="762" y="138" text-anchor="middle" font-family="Inter, Microsoft YaHei, sans-serif" font-size="12" fill="#6b7a99">等级 / 图鉴 / 新区域</text>
+        <rect x="852" y="98" width="96" height="44" rx="10" fill="#fff4e5" stroke="#c2740a" stroke-width="1.5"/>
+        <text x="900" y="125" text-anchor="middle" font-family="Inter, Microsoft YaHei, sans-serif" font-size="13" font-weight="700" fill="#92560a">下一章</text>
+        <line x1="208" y1="120" x2="262" y2="120" stroke="#4f46e5" stroke-width="2" marker-end="url(#ar)"/>
+        <line x1="418" y1="120" x2="472" y2="120" stroke="#4f46e5" stroke-width="2" marker-end="url(#ar)"/>
+        <line x1="628" y1="120" x2="682" y2="120" stroke="#4f46e5" stroke-width="2" marker-end="url(#ar)"/>
+        <line x1="838" y1="120" x2="848" y2="120" stroke="#4f46e5" stroke-width="2" marker-end="url(#ar)"/>
+        <path d="M900 142 C 900 168, 132 168, 132 158" fill="none" stroke="#4f46e5" stroke-width="1.8" stroke-dasharray="6 4" marker-end="url(#ar)"/>
+        <text x="32" y="226" font-family="Inter, Microsoft YaHei, sans-serif" font-size="15" font-weight="700" fill="#1b2333">内层循环：战斗与启蒙答题（一次遭遇约 3 回合）</text>
+        <rect x="32" y="244" width="936" height="110" rx="14" fill="#f0faf6" stroke="#d7efe5"/>
+        <rect x="56" y="268" width="168" height="62" rx="10" fill="#e6f7f0" stroke="#0f8a5f" stroke-width="1.5"/>
+        <text x="140" y="295" text-anchor="middle" font-family="Inter, Microsoft YaHei, sans-serif" font-size="14.5" font-weight="700" fill="#0b6646">选技能出手</text>
+        <text x="140" y="316" text-anchor="middle" font-family="Inter, Microsoft YaHei, sans-serif" font-size="11.5" fill="#527d6b">火焰弹 / 龙息 / 灼烧 / 护体</text>
+        <rect x="284" y="268" width="168" height="62" rx="10" fill="#e6f7f0" stroke="#0f8a5f" stroke-width="1.5"/>
+        <text x="368" y="295" text-anchor="middle" font-family="Inter, Microsoft YaHei, sans-serif" font-size="14.5" font-weight="700" fill="#0b6646">答一道启蒙题</text>
+        <text x="368" y="316" text-anchor="middle" font-family="Inter, Microsoft YaHei, sans-serif" font-size="11.5" fill="#527d6b">拼音 / 图形 / 常识三选一</text>
+        <rect x="512" y="268" width="168" height="62" rx="10" fill="#e6f7f0" stroke="#0f8a5f" stroke-width="1.5"/>
+        <text x="596" y="295" text-anchor="middle" font-family="Inter, Microsoft YaHei, sans-serif" font-size="14.5" font-weight="700" fill="#0b6646">伤害与加血</text>
+        <text x="596" y="316" text-anchor="middle" font-family="Inter, Microsoft YaHei, sans-serif" font-size="11.5" fill="#527d6b">答对增伤 / 答错可重试</text>
+        <rect x="740" y="268" width="208" height="62" rx="10" fill="#fff4e5" stroke="#c2740a" stroke-width="1.5"/>
+        <text x="844" y="295" text-anchor="middle" font-family="Inter, Microsoft YaHei, sans-serif" font-size="14.5" font-weight="700" fill="#92560a">胜利结算 +38 经验</text>
+        <text x="844" y="316" text-anchor="middle" font-family="Inter, Microsoft YaHei, sans-serif" font-size="11.5" fill="#9a7447">升级 / 开草丛宝箱</text>
+        <line x1="224" y1="299" x2="280" y2="299" stroke="#0891b2" stroke-width="2" marker-end="url(#ar2)"/>
+        <line x1="452" y1="299" x2="508" y2="299" stroke="#0891b2" stroke-width="2" marker-end="url(#ar2)"/>
+        <line x1="680" y1="299" x2="736" y2="299" stroke="#0891b2" stroke-width="2" marker-end="url(#ar2)"/>
+      </svg>
+      <figcaption>图 1　双层玩法闭环：外层推进地图与养成，内层用启蒙题驱动战斗结果</figcaption>
+    </figure>
+    <figure>
+      <svg viewBox="0 0 1000 280" role="img" aria-label="游戏场景状态流转图">
+        <defs>
+          <marker id="ar3" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0 L10 5 L0 10 z" fill="#7c3aed"/></marker>
+        </defs>
+        <rect x="0" y="0" width="1000" height="280" fill="#ffffff"/>
+        <rect x="40" y="70" width="150" height="72" rx="12" fill="#f7f8ff" stroke="#4f46e5" stroke-width="1.5"/>
+        <text x="115" y="100" text-anchor="middle" font-family="Inter, Microsoft YaHei, sans-serif" font-size="15" font-weight="700" fill="#3730a3">标题 / 继续</text>
+        <text x="115" y="122" text-anchor="middle" font-family="Inter, Microsoft YaHei, sans-serif" font-size="11.5" fill="#6b7a99">读取本地存档</text>
+        <rect x="250" y="70" width="150" height="72" rx="12" fill="#f7f8ff" stroke="#4f46e5" stroke-width="1.5"/>
+        <text x="325" y="100" text-anchor="middle" font-family="Inter, Microsoft YaHei, sans-serif" font-size="15" font-weight="700" fill="#3730a3">探索地图</text>
+        <text x="325" y="122" text-anchor="middle" font-family="Inter, Microsoft YaHei, sans-serif" font-size="11.5" fill="#6b7a99">摇杆 + 爪印交互</text>
+        <rect x="460" y="70" width="150" height="72" rx="12" fill="#f0faf6" stroke="#0f8a5f" stroke-width="1.5"/>
+        <text x="535" y="100" text-anchor="middle" font-family="Inter, Microsoft YaHei, sans-serif" font-size="15" font-weight="700" fill="#0b6646">战斗 / 答题</text>
+        <text x="535" y="122" text-anchor="middle" font-family="Inter, Microsoft YaHei, sans-serif" font-size="11.5" fill="#527d6b">技能 + 三选一</text>
+        <rect x="670" y="70" width="150" height="72" rx="12" fill="#fff4e5" stroke="#c2740a" stroke-width="1.5"/>
+        <text x="745" y="100" text-anchor="middle" font-family="Inter, Microsoft YaHei, sans-serif" font-size="15" font-weight="700" fill="#92560a">结算 / 宝箱</text>
+        <text x="745" y="122" text-anchor="middle" font-family="Inter, Microsoft YaHei, sans-serif" font-size="11.5" fill="#9a7447">经验 / 电池 / 徽章</text>
+        <rect x="850" y="70" width="110" height="72" rx="12" fill="#f5f3ff" stroke="#7c3aed" stroke-width="1.5"/>
+        <text x="905" y="100" text-anchor="middle" font-family="Inter, Microsoft YaHei, sans-serif" font-size="14" font-weight="700" fill="#6d28d9">图鉴 / 设置</text>
+        <text x="905" y="122" text-anchor="middle" font-family="Inter, Microsoft YaHei, sans-serif" font-size="11.5" fill="#7c6ba8">随时呼出</text>
+        <line x1="190" y1="106" x2="246" y2="106" stroke="#7c3aed" stroke-width="2" marker-end="url(#ar3)"/>
+        <line x1="400" y1="106" x2="456" y2="106" stroke="#7c3aed" stroke-width="2" marker-end="url(#ar3)"/>
+        <line x1="610" y1="106" x2="666" y2="106" stroke="#7c3aed" stroke-width="2" marker-end="url(#ar3)"/>
+        <line x1="820" y1="106" x2="846" y2="106" stroke="#7c3aed" stroke-width="2" marker-end="url(#ar3)"/>
+        <path d="M745 142 C 745 200, 325 200, 325 146" fill="none" stroke="#7c3aed" stroke-width="2" stroke-dasharray="6 4" marker-end="url(#ar3)"/>
+        <text x="535" y="192" text-anchor="middle" font-family="Inter, Microsoft YaHei, sans-serif" font-size="12" fill="#6d28d9">返回地图并触发下一事件</text>
+        <rect x="250" y="218" width="500" height="42" rx="9" fill="#f7f8ff" stroke="#e3e8f2"/>
+        <text x="500" y="244" text-anchor="middle" font-family="Inter, Microsoft YaHei, sans-serif" font-size="12.5" fill="#42506b">全局暂停键常驻左上，家长设置与音量控制可从任意场景进入</text>
+      </svg>
+      <figcaption>图 2　场景状态机：探索为主场景，战斗、结算与弹窗均为可返回的叠加态</figcaption>
+    </figure>
+  </section>
+  <section id="ui">
+    <h2><span class="num">03</span>界面与交互设计</h2>
+    <p class="lead">参考画面为平板横屏，采用「上舞台、下操作盘」的固定分区。所有关键按钮直径或高度不小于 64 px，避免幼儿误触；视觉上用奶油白底、橙黄描边与高饱和卡通插画保持童趣。</p>
+    <figure>
+      <svg viewBox="0 0 1000 430" role="img" aria-label="战斗与答题界面的布局线框图">
+        <rect x="0" y="0" width="1000" height="430" fill="#ffffff"/>
+        <rect x="34" y="24" width="932" height="382" rx="18" fill="#f7f8ff" stroke="#e3e8f2"/>
+        <rect x="50" y="40" width="900" height="46" rx="10" fill="#e8f4ef" stroke="#cfe6dc"/>
+        <text x="66" y="69" font-family="Inter, Microsoft YaHei, sans-serif" font-size="12" fill="#0f8a5f">顶部状态条：章节进度 2/6 · 能量 · 图鉴 / 星星 / 背包 / 设置 · 暂停</text>
+        <rect x="50" y="98" width="900" height="176" rx="12" fill="#e6f6d8" stroke="#b8dd98"/>
+        <text x="66" y="122" font-family="Inter, Microsoft YaHei, sans-serif" font-size="12.5" font-weight="700" fill="#2b6b2d">卡通演出舞台（占屏高约 46%）</text>
+        <rect x="70" y="136" width="188" height="72" rx="10" fill="#ffffff" stroke="#89b6c9"/>
+        <text x="82" y="160" font-family="Inter, Microsoft YaHei, sans-serif" font-size="12" font-weight="700" fill="#1b2333">敌方状态卡</text>
+        <text x="82" y="180" font-family="Inter, Microsoft YaHei, sans-serif" font-size="11" fill="#6b7a99">叶轮兔 Lv.4　HP 25/25</text>
+        <text x="82" y="198" font-family="Inter, Microsoft YaHei, sans-serif" font-size="11" fill="#6b7a99">异常状态 / 回合提示</text>
+        <circle cx="500" cy="136" r="22" fill="#ffffff" stroke="#c2740a" stroke-width="2"/>
+        <text x="500" y="142" text-anchor="middle" font-family="Inter, Microsoft YaHei, sans-serif" font-size="16" font-weight="700" fill="#92560a">II</text>
+        <text x="500" y="184" text-anchor="middle" font-family="Inter, Microsoft YaHei, sans-serif" font-size="12" fill="#527d6b">小焰龙立绘（左） vs 叶轮兔立绘（右）</text>
+        <rect x="740" y="164" width="190" height="90" rx="10" fill="#ffffff" stroke="#0891b2" stroke-width="1.5"/>
+        <text x="752" y="186" font-family="Inter, Microsoft YaHei, sans-serif" font-size="12" font-weight="700" fill="#0b6478">我方状态卡</text>
+        <text x="752" y="206" font-family="Inter, Microsoft YaHei, sans-serif" font-size="11" fill="#6b7a99">小焰龙 Lv.2　HP 54/59</text>
+        <text x="752" y="226" font-family="Inter, Microsoft YaHei, sans-serif" font-size="11" fill="#c2740a">★★★★☆　经验 2/6</text>
+        <rect x="50" y="286" width="900" height="106" rx="12" fill="#fff9ee" stroke="#e8d8b7"/>
+        <text x="66" y="310" font-family="Inter, Microsoft YaHei, sans-serif" font-size="12.5" font-weight="700" fill="#92560a">奶油色操作盘（占屏高约 28%）</text>
+        <rect x="66" y="322" width="160" height="54" rx="9" fill="#e6f7f0" stroke="#0f8a5f" stroke-width="1.5"/>
+        <text x="146" y="345" text-anchor="middle" font-family="Inter, Microsoft YaHei, sans-serif" font-size="12" font-weight="700" fill="#0b6646">题干 + 朗读键</text>
+        <text x="146" y="363" text-anchor="middle" font-family="Inter, Microsoft YaHei, sans-serif" font-size="10.5" fill="#527d6b">拼音 / 图形 / 常识</text>
+        <rect x="244" y="322" width="166" height="54" rx="9" fill="#ffffff" stroke="#c2740a" stroke-width="1.5"/>
+        <text x="327" y="355" text-anchor="middle" font-family="Inter, Microsoft YaHei, sans-serif" font-size="13" font-weight="700" fill="#92560a">选项 ① 大卡片</text>
+        <rect x="426" y="322" width="166" height="54" rx="9" fill="#ffffff" stroke="#c2740a" stroke-width="1.5"/>
+        <text x="509" y="355" text-anchor="middle" font-family="Inter, Microsoft YaHei, sans-serif" font-size="13" font-weight="700" fill="#92560a">选项 ② 大卡片</text>
+        <rect x="608" y="322" width="166" height="54" rx="9" fill="#ffffff" stroke="#c2740a" stroke-width="1.5"/>
+        <text x="691" y="355" text-anchor="middle" font-family="Inter, Microsoft YaHei, sans-serif" font-size="13" font-weight="700" fill="#92560a">选项 ③ 大卡片</text>
+        <rect x="790" y="322" width="144" height="54" rx="9" fill="#eef0ff" stroke="#4f46e5" stroke-width="1.5"/>
+        <text x="862" y="345" text-anchor="middle" font-family="Inter, Microsoft YaHei, sans-serif" font-size="12" font-weight="700" fill="#3730a3">战斗态替换为</text>
+        <text x="862" y="363" text-anchor="middle" font-family="Inter, Microsoft YaHei, sans-serif" font-size="10.5" fill="#6b7a99">4 张技能卡 + 背包</text>
+      </svg>
+      <figcaption>图 3　横屏主界面线框：上半部为卡通演出舞台，下半部按场景切换为答题卡或技能卡</figcaption>
+    </figure>
+    <h3><span class="dot"></span>四类核心界面规格</h3>
+    <table class="tbl">
+      <thead><tr><th>界面</th><th>关键元素</th><th>交互规则</th><th>参考帧</th></tr></thead>
+      <tbody>
+        <tr><td><strong>探索地图</strong></td><td>俯视草地、蜿蜒小路、树木与宝箱；左上章节进度，顶部圆形功能按钮，左下虚拟摇杆，右下爪印互动键</td><td>摇杆或点击地图移动；靠近宝箱 / 伙伴时爪印键高亮；首次进入弹出引导卡片</td><td>00:50、00:56</td></tr>
+        <tr><td><strong>战斗 + 答题</strong></td><td>双方立绘与 HP/等级/经验/星级；回合提示；底部题干、语音键与三选一卡片；战斗态切换为 4 张技能卡与背包</td><td>先选技能再答题，或按题选卡触发技能；答对播放命中特效与加分动画，答错给出鼓励并允许再选</td><td>00:03–00:26</td></tr>
+        <tr><td><strong>胜利结算</strong></td><td>「赢了！」弹窗、对手名与回合数、等级变化、经验条 +38、能量奖励、返回地图与开宝箱双按钮</td><td>展示约 1.5 秒庆祝动画后可由孩子点击继续，不自动跳走以保留掌控感</td><td>00:32</td></tr>
+        <tr><td><strong>剧情 / 充电</strong></td><td>小焰龙 + 机器猫 + 宝箱同框；机器猫电量低图标；黄色主行动按钮「打开充电盒」</td><td>点击后消耗电池为伙伴充电，播放电量回满与感谢台词，解锁下一章</td><td>01:02、01:06</td></tr>
+      </tbody>
+    </table>
+    <h3><span class="dot"></span>儿童友好交互规范</h3>
+    <ul>
+      <li>点击热区至少 64 × 64 px，卡片间距不小于 12 px，卡片圆角 14–18 px，配 3 px 暖色描边与按下位移反馈。</li>
+      <li>每个画面同时只出现 1 个主行动按钮，颜色用黄色或绿色区分于次级白底按钮，降低选择焦虑。</li>
+      <li>题干与选项均配图标，并支持点击喇叭用本机中文语音朗读；拼音题需标注声调（如 lóng）。</li>
+      <li>禁用弹窗广告、计时压迫、失败惩罚与复杂菜单层级；设置入口需长按或家长确认，防止误改。</li>
+      <li>横屏 16:9 为主设计基准（平板 1024 × 768 及以上），竖屏时给出「请横过来玩」的翻屏提示。</li>
+    </ul>
+    <div class="callout"><div class="lbl">视觉规范</div>主色取参考画面的草地绿（#7CC63F）、奶油操作盘（#FFF7E8）、橙龙主色（#E8733A）、青蓝信息条（#1A7F87）；文字用微软雅黑或圆体，标题 24–28 px，题干 20–22 px，选项 22–26 px，保证幼儿可读。</div>
+  </section>
+
+  <section id="modules">
+    <h2><span class="num">04</span>功能模块规格</h2>
+    <p class="lead">按「必做 MVP」与「扩展增强」划分，确保先用最小闭环跑通孩子愿意反复玩的核心体验。</p>
+    <table class="tbl">
+      <thead><tr><th>模块</th><th>功能说明</th><th>优先级</th></tr></thead>
+      <tbody>
+        <tr><td><strong>场景与探索</strong></td><td>章节地图渲染、摇杆移动、碰撞与交互点检测、宝箱与遭遇触发、章节进度 2/6 类标记</td><td>P0</td></tr>
+        <tr><td><strong>回合制战斗</strong></td><td>双方 HP/等级/经验、4 技能（火焰弹 / 龙息 / 火焰灼烧 / 火焰护体）、能量消耗、回合结算、必胜保护</td><td>P0</td></tr>
+        <tr><td><strong>启蒙题库</strong></td><td>拼音识字、图形观察、颜色推理、水果常识、自然现象五类；三选一、语音朗读、容错重试、按年龄难度分级</td><td>P0</td></tr>
+        <tr><td><strong>养成与收集</strong></td><td>经验升级、星级评定、电池与充电盒、星星徽章、伙伴电量状态</td><td>P0</td></tr>
+        <tr><td><strong>存档与设置</strong></td><td>localStorage 自动存档、继续游戏、音量与朗读开关、重置进度（家长确认）</td><td>P0</td></tr>
+        <tr><td><strong>图鉴与背包</strong></td><td>已遇见伙伴图鉴、技能与道具说明、已获徽章陈列</td><td>P1</td></tr>
+        <tr><td><strong>家长面板</strong></td><td>学习记录（答题正确率、词量）、每日时长提醒、题库范围勾选</td><td>P1</td></tr>
+        <tr><td><strong>多章节扩展</strong></td><td>参考进度 6 章，扩充新场景、新伙伴、新属性技能与剧情任务</td><td>P2</td></tr>
+      </tbody>
+    </table>
+    <h3><span class="dot"></span>题库内容方向（示例）</h3>
+    <ul>
+      <li>拼音识字：听「恐龙的『龙』」选 ye / lóng / lún；听「草原的『草』」选 cǎo / chǎo / zǎo。</li>
+      <li>图形与观察：在栅栏、木门、铁轨图标中找出与提示一致的图形；数一数有几个箱子。</li>
+      <li>颜色与推理：红箱和蓝箱，哪一个是红色的；两个箱子 / 红箱 / 蓝箱三选一。</li>
+      <li>生活常识：葡萄 / 香蕉 / 苹果中选出指定水果；自然现象题「靠什么知道有风」选「吹来的风」。</li>
+      <li>难度策略：先 2–3 岁图形与颜色，再 4–6 岁拼音与常识；错题在后续关卡以不同问法复现，间隔重复强化记忆。</li>
+    </ul>
+  </section>
+  <section id="data">
+    <h2><span class="num">05</span>数据与数值设计</h2>
+    <p class="lead">数值全部向「低挫败、高频正反馈」倾斜：战斗 3 回合内必胜，经验增长可见，升级门槛低，任何一次答题都不会导致卡关。</p>
+    <h3><span class="dot"></span>角色与技能数值</h3>
+    <table class="tbl">
+      <thead><tr><th>对象</th><th>初始等级</th><th>HP</th><th>星级</th><th>说明</th></tr></thead>
+      <tbody>
+        <tr><td><strong>小焰龙（我方）</strong></td><td>Lv.2</td><td>59（视频中 54/59）</td><td>4 / 5</td><td>经验条 2/6，胜利后升到 Lv.4、经验 +38</td></tr>
+        <tr><td><strong>叶轮兔（首关对手）</strong></td><td>Lv.4</td><td>25（视频中 25/25）</td><td>—</td><td>3 回合被击败，战后可解锁开宝箱</td></tr>
+        <tr><td><strong>机器猫伙伴</strong></td><td>Lv.4</td><td>70（视频中 23/70）</td><td>—</td><td>需电池充电，电量以头顶电量条表现</td></tr>
+      </tbody>
+    </table>
+    <table class="tbl">
+      <thead><tr><th>技能</th><th>类型</th><th>消耗 / 次数</th><th>作用</th></tr></thead>
+      <tbody>
+        <tr><td><strong>火焰弹</strong></td><td>攻击</td><td>2 次或 2 点能量</td><td>基础火系伤害，答对题目时伤害加成</td></tr>
+        <tr><td><strong>龙息</strong></td><td>攻击</td><td>能量 11</td><td>中等伤害，附带 Spark 特效</td></tr>
+        <tr><td><strong>火焰灼烧</strong></td><td>持续</td><td>能量 15</td><td>附加灼烧，后续回合持续掉血</td></tr>
+        <tr><td><strong>火焰护体</strong></td><td>防御</td><td>能量 11</td><td>本回合减伤并回复少量 HP</td></tr>
+      </tbody>
+    </table>
+    <p>经验与等级建议采用分段递增：Lv.2→3 需 30 点、Lv.3→4 需 38 点、Lv.4 以后每级 +12 点，单场战斗胜利固定给 38 点经验与 10 点能量，保证约 3 次遭遇即可明显升级。生命值在每场战斗结束后自动回满，避免带孩子进入「没血不能玩」的死胡同。</p>
+    <h3><span class="dot"></span>题库与存档数据结构</h3>
+    <div class="prompt"><span class="lbl">question-bank.json　题目条目示例</span>{
+  "id": "pinyin_long_01",
+  "category": "pinyin",
+  "age": [4, 7],
+  "chapter": 1,
+  "speech": "请选出恐龙的龙，正确的拼音",
+  "prompt": "恐龙的「龙」",
+  "icon": "dino",
+  "options": [
+    { "id": "a", "text": "yè" },
+    { "id": "b", "text": "lóng", "correct": true },
+    { "id": "c", "text": "lún" }
+  ],
+  "reward": { "exp": 8, "energy": 2, "star": 1 },
+  "hint": "听一听喇叭里的读音，再找一找带声母 l 的拼音"
+}</div>
+    <div class="prompt"><span class="lbl">save.json　localStorage 存档结构（键名 xyd_save_v1）</span>{
+  "version": 1,
+  "player": { "name": "小焰龙", "level": 2, "hp": 54, "maxHp": 59, "exp": 2, "stars": 4 },
+  "partner": { "name": "机器猫", "level": 4, "battery": 20, "maxBattery": 100 },
+  "progress": { "chapter": 1, "node": 2, "totalNodes": 6, "openedChests": ["c1_01"] },
+  "inventory": { "battery": 3, "chargeBox": 1, "badges": ["star_01"] },
+  "stats": { "answered": 42, "correct": 38, "wordsLearned": 15, "playMinutes": 36 },
+  "settings": { "bgm": true, "sfx": true, "tts": true, "difficulty": "easy" }
+}</div>
+    <p>题库与地图配置全部以 JSON 数据驱动，代码只负责渲染与状态机。这样后期新增题目、调整关卡或改孩子名字，只需改数据文件，不需要改游戏逻辑，也方便家长自行扩充识字内容。</p>
+  </section>
+
+  <section id="art">
+    <h2><span class="num">06</span>美术与音效方案</h2>
+    <p class="lead">参考视频的美术是「儿童绘本式卡通厚涂」：粗轮廓、高饱和草绿与天蓝、圆润角色、细节丰富但无恐怖元素。复刻时按角色、场景、道具、UI 四类准备素材。</p>
+    <table class="tbl">
+      <thead><tr><th>类别</th><th>素材清单</th><th>规格建议</th></tr></thead>
+      <tbody>
+        <tr><td><strong>角色</strong></td><td>小焰龙（站立 / 攻击 / 受击 / 庆祝）、叶轮兔、机器猫（正常 / 低电量 / 充电完成）、后续伙伴</td><td>透明背景 PNG，512–1024 px，统一 3/4 侧视角与粗描边</td></tr>
+        <tr><td><strong>场景</strong></td><td>瀑布草地战斗背景、风车村剧情背景、俯视草原地图、6 个章节场景</td><td>横屏 16:9，1280 × 720 或 1920 × 1080，不含文字</td></tr>
+        <tr><td><strong>道具</strong></td><td>宝箱（开 / 关）、电池、充电盒、星星徽章、水果、栅栏、木门、红蓝箱等题目图标</td><td>透明 PNG 或 SVG，128–256 px，风格与角色一致</td></tr>
+        <tr><td><strong>UI</strong></td><td>奶油色圆角操作盘、状态卡、黄橙渐变按钮、技能卡底框、摇杆与爪印键</td><td>优先用 CSS / SVG 绘制，可随分辨率无损缩放</td></tr>
+      </tbody>
+    </table>
+    <h3><span class="dot"></span>音效与语音</h3>
+    <ul>
+      <li>语音朗读：调用浏览器 Web Speech API（speechSynthesis，zh-CN），直接调用本机已安装的「微软慧慧」中文语音包，完全离线，用于题干、拼音和角色台词。</li>
+      <li>交互音效：用 Web Audio API 合成点击、答对升调、答错柔和提示、技能火焰、开箱、升级、充电完成等短音效，无需外部音频文件。</li>
+      <li>背景音乐：可先用 Web Audio API 生成轻快循环琶音；若追求质感，再补 1–2 段循环 BGM 文件，音量默认较低并可在设置里关闭。</li>
+      <li>动效：命中抖动、飘字伤害、经验条填充、星星弹出、宝箱开盖与电池闪光均用 CSS 动画或 requestAnimationFrame 实现，不依赖视频素材。</li>
+    </ul>
+    <div class="callout warn"><div class="lbl">风格一致性提醒</div>AI 生成多张插画时最容易出问题是角色「换脸」。建议先固定 1 张小焰龙与机器猫的正面标准立绘作为参考图，后续所有场景与动作图都以该图为参考进行图生图，并统一提示词中的颜色、轮廓与光照描述。</div>
+  </section>
+  <section id="feasibility">
+    <h2><span class="num">07</span>本地生成可行性评估</h2>
+    <p class="lead">结论先行：<strong>可以在本机完整生成并离线运行这款游戏</strong>。游戏本体是纯前端网页，不需要显卡、服务器或公网；唯一存在条件限制的是高质量手绘卡通美术，建议采用「云端一次出图、本地永久打包」的折中路线。</p>
+    <figure>
+      <svg viewBox="0 0 1000 360" role="img" aria-label="本地生成与离线运行的技术架构图">
+        <rect x="0" y="0" width="1000" height="360" fill="#ffffff"/>
+        <text x="30" y="34" font-family="Inter, Microsoft YaHei, sans-serif" font-size="15" font-weight="700" fill="#1b2333">本机离线运行架构（虚线框为可选的一次性联网素材准备）</text>
+        <rect x="30" y="52" width="940" height="96" rx="12" fill="#f7f8ff" stroke="#4f46e5" stroke-dasharray="6 4"/>
+        <text x="46" y="76" font-family="Inter, Microsoft YaHei, sans-serif" font-size="12.5" font-weight="700" fill="#3730a3">开发期（可借助 AI 编程工具与 ImageGen，仅此时需要联网）</text>
+        <rect x="48" y="90" width="200" height="44" rx="9" fill="#eef0ff" stroke="#4f46e5"/>
+        <text x="148" y="117" text-anchor="middle" font-family="Inter, Microsoft YaHei, sans-serif" font-size="13" font-weight="700" fill="#3730a3">设计文档 / 题库 JSON</text>
+        <rect x="268" y="90" width="200" height="44" rx="9" fill="#eef0ff" stroke="#4f46e5"/>
+        <text x="368" y="117" text-anchor="middle" font-family="Inter, Microsoft YaHei, sans-serif" font-size="13" font-weight="700" fill="#3730a3">HTML + CSS + JS 单页</text>
+        <rect x="488" y="90" width="226" height="44" rx="9" fill="#fff4e5" stroke="#c2740a"/>
+        <text x="601" y="117" text-anchor="middle" font-family="Inter, Microsoft YaHei, sans-serif" font-size="13" font-weight="700" fill="#92560a">ImageGen 生成角色与场景</text>
+        <rect x="734" y="90" width="216" height="44" rx="9" fill="#fff4e5" stroke="#c2740a"/>
+        <text x="842" y="117" text-anchor="middle" font-family="Inter, Microsoft YaHei, sans-serif" font-size="13" font-weight="700" fill="#92560a">打包为本地 assets 文件夹</text>
+        <rect x="30" y="166" width="940" height="128" rx="12" fill="#f0faf6" stroke="#0f8a5f"/>
+        <text x="46" y="190" font-family="Inter, Microsoft YaHei, sans-serif" font-size="12.5" font-weight="700" fill="#0b6646">运行期（完全离线，双击 index.html 或本地静态服务即可）</text>
+        <rect x="48" y="204" width="180" height="70" rx="9" fill="#e6f7f0" stroke="#0f8a5f"/>
+        <text x="138" y="231" text-anchor="middle" font-family="Inter, Microsoft YaHei, sans-serif" font-size="13" font-weight="700" fill="#0b6646">Canvas / DOM 渲染</text>
+        <text x="138" y="252" text-anchor="middle" font-family="Inter, Microsoft YaHei, sans-serif" font-size="11" fill="#527d6b">状态机 + 动画</text>
+        <rect x="246" y="204" width="180" height="70" rx="9" fill="#e6f7f0" stroke="#0f8a5f"/>
+        <text x="336" y="231" text-anchor="middle" font-family="Inter, Microsoft YaHei, sans-serif" font-size="13" font-weight="700" fill="#0b6646">Web Speech API</text>
+        <text x="336" y="252" text-anchor="middle" font-family="Inter, Microsoft YaHei, sans-serif" font-size="11" fill="#527d6b">本机中文 TTS 朗读</text>
+        <rect x="444" y="204" width="180" height="70" rx="9" fill="#e6f7f0" stroke="#0f8a5f"/>
+        <text x="534" y="231" text-anchor="middle" font-family="Inter, Microsoft YaHei, sans-serif" font-size="13" font-weight="700" fill="#0b6646">Web Audio API</text>
+        <text x="534" y="252" text-anchor="middle" font-family="Inter, Microsoft YaHei, sans-serif" font-size="11" fill="#527d6b">合成音效与 BGM</text>
+        <rect x="642" y="204" width="150" height="70" rx="9" fill="#e6f7f0" stroke="#0f8a5f"/>
+        <text x="717" y="231" text-anchor="middle" font-family="Inter, Microsoft YaHei, sans-serif" font-size="13" font-weight="700" fill="#0b6646">localStorage</text>
+        <text x="717" y="252" text-anchor="middle" font-family="Inter, Microsoft YaHei, sans-serif" font-size="11" fill="#527d6b">进度自动存档</text>
+        <rect x="810" y="204" width="140" height="70" rx="9" fill="#eef0ff" stroke="#4f46e5"/>
+        <text x="880" y="231" text-anchor="middle" font-family="Inter, Microsoft YaHei, sans-serif" font-size="13" font-weight="700" fill="#3730a3">平板浏览器</text>
+        <text x="880" y="252" text-anchor="middle" font-family="Inter, Microsoft YaHei, sans-serif" font-size="11" fill="#6b7a99">局域网 / 离线</text>
+        <text x="30" y="330" font-family="Inter, Microsoft YaHei, sans-serif" font-size="12" fill="#6b7a99">无后端、无数据库、无 GPU 推理、无外部 CDN 依赖；所有资源随项目文件夹一起拷贝即可迁移</text>
+      </svg>
+      <figcaption>图 4　技术架构：联网仅发生在开发期素材准备，成品游戏在本机与平板上完全离线运行</figcaption>
+    </figure>
+    <h3><span class="dot"></span>逐项可行性矩阵</h3>
+    <table class="tbl">
+      <thead><tr><th>能力项</th><th>本机条件（实测核对）</th><th>结论</th></tr></thead>
+      <tbody>
+        <tr><td><strong>游戏逻辑与页面开发</strong></td><td>Node.js v22.23.4、Chrome / Edge 已装；纯 HTML5 + JS，无需编译链</td><td><span class="badge-ok">完全可行</span></td></tr>
+        <tr><td><strong>本地运行与调试</strong></td><td>双击 HTML 即可运行；Playwright / 无头 Chrome 可做自动截图与逻辑验证</td><td><span class="badge-ok">完全可行</span></td></tr>
+        <tr><td><strong>进度存档</strong></td><td>浏览器 localStorage 足够保存等级、题库记录与地图进度，可导出 JSON 备份</td><td><span class="badge-ok">完全可行</span></td></tr>
+        <tr><td><strong>中文语音朗读</strong></td><td>系统已装 TTS_MS_ZH-CN_HUIHUI_11.0（微软慧慧），Web Speech API 可离线调用</td><td><span class="badge-ok">完全可行</span></td></tr>
+        <tr><td><strong>音效与背景音乐</strong></td><td>Web Audio API 实时合成，零素材依赖；也可后续补循环音乐文件</td><td><span class="badge-ok">完全可行</span></td></tr>
+        <tr><td><strong>矢量卡通 UI 与原型立绘</strong></td><td>内联 SVG / Canvas 绘制，微软雅黑字体齐全，缩放无损</td><td><span class="badge-ok">完全可行</span></td></tr>
+        <tr><td><strong>高质量绘本插画（云端一次生成）</strong></td><td>使用 ImageGen 按角色设定出图，生成后保存到本地 assets，游戏运行不联网</td><td><span class="badge-ok">推荐路线</span></td></tr>
+        <tr><td><strong>高质量绘本插画（纯本地文生图）</strong></td><td>Intel Core Ultra 7 165H + Intel Arc 核显、31.4 GB 内存、无独立 NVIDIA GPU；E:\AIGC视频项目_2026 下无现成模型权重</td><td><span class="badge-mid">可行但低效</span></td></tr>
+        <tr><td><strong>平板实机触控与语音</strong></td><td>局域网静态服务后平板访问；需确认平板系统中文 TTS 可用</td><td><span class="badge-ok">基本可行</span></td></tr>
+      </tbody>
+    </table>
+    <h3><span class="dot"></span>美术素材三条路线对比</h3>
+    <table class="tbl">
+      <thead><tr><th>路线</th><th>做法</th><th>画面质量</th><th>离线程度</th><th>成本与风险</th></tr></thead>
+      <tbody>
+        <tr><td><strong>A. 云端出图 + 本地打包</strong></td><td>用 ImageGen 生成角色、场景与图标，人工筛选后统一风格打包进项目</td><td>最接近参考视频</td><td>成品 100% 离线</td><td>消耗生图积分；需固定角色参考图保持一致性</td></tr>
+        <tr><td><strong>B. 纯代码 SVG / Canvas</strong></td><td>用矢量图形与渐变绘制角色、场景和图标，全部写在本地文件里</td><td>简洁可爱，精细度低于参考</td><td>100% 本地且离线</td><td>零外部依赖、可快速出可玩原型；后期可逐张替换为位图</td></tr>
+        <tr><td><strong>C. 本机跑 SD / Flux</strong></td><td>基于 OpenVINO 在 Arc 核显或 CPU 上跑量化模型</td><td>不稳定，文字与细节控制弱</td><td>100% 本地且离线</td><td>需另下数 GB 模型；分钟级出图；本机无独显，不推荐作主路线</td></tr>
+      </tbody>
+    </table>
+    <div class="callout tip"><div class="lbl">推荐组合</div>先用路线 B 在半天内做出「能跑通探索—战斗—答题—升级」的可玩原型，确认玩法节奏与题库难度；再用路线 A 一次性生成角色立绘、4–6 张场景背景与题目图标，替换进同一套代码。这样既避免一开始就卡在美术上，也能最终达到接近参考视频的完成度。</div>
+    <div class="callout warn"><div class="lbl">边界与风险</div>本机无独立 NVIDIA GPU，因此不建议尝试本地部署大型文生图或语音大模型；生成语音用系统 TTS 即可。参考视频为手机翻拍平板，部分小字与按钮文案因摩尔纹和倾斜无法 100% 辨认，已在第 09 章逐项标明，复刻时以功能等价为准。若孩子使用 iPad，需额外注意 Safari 的语音合成在首次播放前需由用户手势触发。</div>
+  </section>
+
+  <section id="plan">
+    <h2><span class="num">08</span>分阶段实施计划</h2>
+    <p class="lead">按「原型跑通 → 美术替换 → 内容扩充与实机调优」三步推进，每步都有明确验收标准。</p>
+    <div class="stage">
+      <div class="top"><span class="badge">阶段 1 · MVP</span><span class="cost">AI 辅助编码约 4–8 小时</span><h4>可玩闭环与纯矢量原型</h4></div>
+      <p>搭建单页 HTML5 工程，实现状态机、探索摇杆、3 回合战斗、4 个技能、拼音与常识三选一题库、胜利结算、localStorage 存档与本机语音朗读。美术先用 SVG 占位。</p>
+      <p><strong>实战任务：</strong>建立 index.html、style.css、game.js、questions.json；完成 1 个章节、1 只对手、20 道启蒙题；接好 Web Speech 与 Web Audio。</p>
+      <p><strong>验收标准：</strong>横屏打开即能完成「进地图 → 遇敌 → 选技能 → 答 3 题 → 胜利 → 开宝箱 → 升级 → 存档」全流程，无报错，孩子可独立操作。</p>
+    </div>
+    <div class="stage">
+      <div class="top"><span class="badge">阶段 2 · 美术</span><span class="cost">素材生成约 1 天</span><h4>绘本插画替换与动效打磨</h4></div>
+      <p>固定小焰龙与机器猫标准立绘，批量生成角色动作、瀑布草地与风车村场景、宝箱与题目图标；统一 UI 配色与圆角描边，补命中、开箱、升级与充电动效。</p>
+      <p><strong>实战任务：</strong>产出角色 8–12 张、场景 4–6 张、图标 20+ 个，全部转为透明 PNG 并压缩；建立 assets 清单与加载进度条。</p>
+      <p><strong>验收标准：</strong>角色跨场景外观一致，画面观感接近参考视频；1920 × 1080 与 1024 × 768 两种平板分辨率下无错位、无裁切。</p>
+    </div>
+    <div class="stage">
+      <div class="top"><span class="badge">阶段 3 · 内容</span><span class="cost">约 1–2 天</span><h4>多章节题库、图鉴与亲子设置</h4></div>
+      <p>扩充至 6 个章节节点与多只伙伴，题库增至 100+ 题并做年龄分级与错题复现；加入图鉴、星星徽章、家长学习记录与时长提醒，最后在平板上做真机触控测试。</p>
+      <p><strong>实战任务：</strong>补齐 6 章地图与剧情文本、家长面板、存档导出导入；在真实平板上连续试玩 30 分钟记录问题。</p>
+      <p><strong>验收标准：</strong>孩子可连续玩 15 分钟不求助；语音清晰、按钮无误触、答错可自行重试，退出重进进度不丢。</p>
+    </div>
+  </section>
+
+  <section id="appendix">
+    <h2><span class="num">09</span>关键帧证据与待确认项</h2>
+    <p class="lead">以下为从 66.65 秒参考视频逐秒抽帧后核对的画面证据，用于回溯设计依据；标「待确认」处为翻拍画面中文字模糊、未强行推断的内容。</p>
+    <table class="tbl">
+      <thead><tr><th>视频时间</th><th>画面内容</th><th>提炼出的设计信息</th></tr></thead>
+      <tbody>
+        <tr><td>00:03</td><td>小焰龙 vs 叶轮兔，底部拼音三选一</td><td>HP 54/59、Lv.2、4/5 星、经验 2/6；对手 Lv.4、HP 25/25；题目「恐龙的『龙』」选 ye / lóng / lún</td></tr>
+        <tr><td>00:08</td><td>回合提示「第 2 回合」，火焰弹高亮</td><td>存在回合计数与技能选中态</td></tr>
+        <tr><td>00:14</td><td>题干旁喇叭按钮 + 三个拼音大按钮</td><td>语音朗读是核心交互，选项为黄色圆角大按钮</td></tr>
+        <tr><td>00:20</td><td>战斗技能面板展开</td><td>4 技能：火焰弹、龙息、火焰灼烧、火焰护体；左侧战斗 / 背包等次级入口</td></tr>
+        <tr><td>00:26</td><td>水果三选一</td><td>葡萄 / 香蕉 / 苹果，题干带图标与语音键（具体措辞待确认）</td></tr>
+        <tr><td>00:32</td><td>胜利结算弹窗</td><td>「赢了！叶轮兔 · 3 回合」，小焰龙 Lv.2→4，经验 +38、10 点能量，按钮「返回地图」「打开草丛宝箱」</td></tr>
+        <tr><td>00:38 / 00:44</td><td>颜色题与图形题</td><td>两个箱子 / 红箱 / 蓝箱；栅栏 / 木门 / 铁轨类图形识别（题干文字待确认）</td></tr>
+        <tr><td>00:50</td><td>地图弹窗「充电盒和星星徽章」</td><td>顶部圆形功能按钮组、章节进度 2/6 与 3/6、左下摇杆、右下爪印键</td></tr>
+        <tr><td>00:56</td><td>俯视草原地图</td><td>摇杆移动、宝箱、双角色、爪印互动键与状态标签</td></tr>
+        <tr><td>01:02 / 01:06</td><td>剧情与常识题</td><td>机器猫低电量图标、宝箱电池、黄色「打开充电盒」按钮；常识题选项「花的颜色 / 地上的影子 / 吹来的风」（完整题干待确认）</td></tr>
+      </tbody>
+    </table>
+    <h3><span class="dot"></span>启动前建议与用户确认的三件事</h3>
+    <ol>
+      <li>孩子年龄与识字进度：决定题库以图形颜色为主，还是加入拼音与简单汉字。</li>
+      <li>美术路线：先做纯 SVG 可玩原型，还是直接投入云端生图制作绘本级素材。</li>
+      <li>角色命名与语言：是否沿用「小焰龙 / 叶轮兔 / 机器猫」设定，是否需要英文或双语识字模式。</li>
+    </ol>
+    <div class="callout"><div class="lbl">文档说明</div>本设计文档基于所给视频与截图归纳，未获得原游戏源码；数值、数据结构与章节规划为可落地的复刻方案，而非原作内部实现。信息截止日期：2026 年 12 月 25 日。</div>
+  </section>
+</div>
+</main>
+<script>
+(function(){
+  var links=[].slice.call(document.querySelectorAll('#nav a'));
+  var secs=links.map(function(a){return document.querySelector(a.getAttribute('href'));}).filter(Boolean);
+  function onScroll(){
+    var y=window.scrollY+120,cur=null;
+    for(var i=0;i<secs.length;i++){ if(secs[i].offsetTop<=y) cur=i; }
+    links.forEach(function(a,i){a.classList.toggle('active',i===cur);});
+  }
+  window.addEventListener('scroll',onScroll,{passive:true}); onScroll();
+  document.querySelectorAll('.sb-nav a').forEach(function(a){
+    a.addEventListener('click',function(){ if(innerWidth<=900) document.querySelector('.sidebar').classList.remove('open'); });
+  });
+  var btn=document.querySelector('.menu-btn');
+  if(btn) btn.addEventListener('click',function(){ document.querySelector('.sidebar').classList.toggle('open'); });
+})();
+</script>
+</body>
+</html>

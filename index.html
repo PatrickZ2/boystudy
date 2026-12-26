@@ -1,0 +1,147 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="小焰龙">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="theme-color" content="#16352A">
+<meta name="format-detection" content="telephone=no">
+<title>小焰龙与充电伙伴 · 抢食物大冒险</title>
+<meta name="description" content="10 章答题冒险：小焰龙带着伙伴一路抢回被大象、狮子、老虎、猎豹抢走的食物。题目按小学一年级难度出。">
+<link rel="apple-touch-icon" href="assets/icon-180.png">
+<link rel="icon" href="assets/icon-180.png">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+
+<div id="rotate-tip">
+  <div class="rt-paw"><i data-icon="paw"></i></div>
+  <b>请把平板横过来玩</b>
+  <span>横屏体验更好哦</span>
+</div>
+
+<div id="stage">
+  <!-- 顶栏 -->
+  <header id="topbar">
+    <div class="chapter-pill">
+      <b id="chapter-name">风笛草原</b>
+      <span id="chapter-prog">1 / 2</span>
+    </div>
+    <div class="stats">
+      <div class="stat"><i data-icon="battery"></i><b id="stat-battery">1</b></div>
+      <div class="stat"><i data-icon="chest"></i><b id="stat-box">0</b></div>
+      <div class="stat"><i data-icon="star"></i><b id="stat-badge">0</b></div>
+    </div>
+    <div class="tools">
+      <button class="round-btn" data-menu="book" title="伙伴图鉴"><i data-icon="book"></i></button>
+      <button class="round-btn" data-menu="bag" title="我的背包"><i data-icon="bag"></i></button>
+      <button class="round-btn" data-menu="pause" title="暂停"><i data-icon="gear"></i></button>
+    </div>
+  </header>
+
+  <!-- 舞台 -->
+  <main id="screen">
+
+    <!-- 地图 -->
+    <section id="view-map" class="view">
+      <div id="map-bg"></div>
+      <div id="map-npcs"></div>
+      <div id="map-items"></div>
+      <div id="map-actors"></div>
+      <div id="map-fg"></div>
+      <div id="map-bubble"></div>
+      <div id="joy"><div id="joy-knob"></div></div>
+      <button id="paw-btn" aria-label="互动"><i data-icon="paw"></i></button>
+    </section>
+
+    <!-- 战斗 -->
+    <section id="view-battle" class="view hidden">
+      <div id="battle-bg"></div>
+      <div id="fx-layer"></div>
+      <div id="actor-dino" class="actor"></div>
+      <div id="actor-enemy" class="actor"></div>
+
+      <div class="hp-card enemy" id="enemy-card">
+        <div class="hp-head"><b id="enemy-name">叶轮兔</b><span class="lv" id="enemy-lv">Lv.3</span></div>
+        <div class="hp-bar"><span id="enemy-hp-fill"></span></div>
+        <div class="hp-num"><i data-icon="heart"></i><span id="enemy-hp-text">60 / 60</span></div>
+      </div>
+
+      <div id="round-badge">第 1 回合</div>
+
+      <div id="food-bar">
+        <span class="food-label">抢回的食物</span>
+        <span class="food-slot" data-slot="0"></span>
+        <span class="food-slot" data-slot="1"></span>
+        <span class="food-slot" data-slot="2"></span>
+        <span class="food-hint" id="food-hint">攒满 3 份发起合击</span>
+      </div>
+
+      <div class="hp-card player" id="player-card">
+        <div class="hp-head"><b>小焰龙</b><span class="lv" id="player-lv">Lv.1</span></div>
+        <div class="hp-bar"><span id="player-hp-fill"></span></div>
+        <div class="hp-num"><i data-icon="heart"></i><span id="player-hp-text">90 / 90</span>
+          <span class="shield-tag hidden" id="shield-tag">护盾</span></div>
+        <div class="hp-foot"><i data-icon="battery"></i><span id="player-energy">能量 12</span></div>
+      </div>
+
+      <div id="combo-pill" class="hidden"></div>
+      <div id="feast-banner">合击！</div>
+    </section>
+
+    <!-- 剧情 -->
+    <section id="view-story" class="view hidden">
+      <div id="story-bg"></div>
+      <div id="story-actors"></div>
+      <div id="story-chest"></div>
+      <div id="story-lines"></div>
+    </section>
+  </main>
+
+  <!-- 底部面板 -->
+  <footer id="panel-explore" class="panel">
+    <div class="quest" id="quest-row"></div>
+    <div class="hint" id="explore-hint">用左下角摇杆走路，靠近伙伴就会亮起爪印哦</div>
+  </footer>
+
+  <footer id="panel-battle" class="panel hidden">
+    <div class="skill-row" id="skill-row"></div>
+  </footer>
+
+  <footer id="panel-question" class="panel hidden">
+    <div class="q-head">
+      <span class="q-cat" id="q-cat">数学</span>
+      <div class="q-prompt" id="q-prompt">题目</div>
+      <button id="speak-btn" class="round-btn small" title="读一遍"><i data-icon="sound"></i></button>
+    </div>
+    <div class="option-row" id="option-row"></div>
+    <div class="q-foot" id="q-foot">选一个答案，答对就会发动技能！</div>
+  </footer>
+
+  <div id="panel-story" class="panel hidden">
+    <div class="story-hint" id="story-hint">打开草丛宝箱看看</div>
+  </div>
+
+  <!-- 弹窗（放在舞台内，跟着一起缩放） -->
+  <div id="modal-mask" class="hidden">
+    <div id="modal">
+      <div class="modal-head">
+        <div class="modal-pill"><i data-icon="book"></i><b id="modal-title">伙伴图鉴</b></div>
+        <button class="round-btn small" data-modal-close="1" aria-label="关闭"><i data-icon="close"></i></button>
+      </div>
+      <div id="modal-body"></div>
+    </div>
+  </div>
+</div>
+
+<script src="js/art.js"></script>
+<script src="js/audio.js"></script>
+<script src="js/data.js"></script>
+<script src="js/sprites.js"></script>
+<script src="js/game.js"></script>
+</body>
+</html>
