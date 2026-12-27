@@ -1078,12 +1078,29 @@
     openModal('我的背包', html);
   }
 
+  /* 试听：轮流用不同角色念一句，用来判断音色差异是否明显 */
+  var VOICE_LABEL = { dino: '小焰龙', rabbit: '叶轮兔', fox: '叶尾狐', tiger: '老虎', lion: '金鬃狮', elephant: '大象', cat: '机器猫' };
+  var VOICE_TEST = [
+    { who: 'dino', text: '嘿！我是小焰龙，充电满格，可以出发啦。' },
+    { who: 'rabbit', text: '叶轮兔来啦，比一比谁跑得快？' },
+    { who: 'lion', text: '金鬃狮在此，这片食库归我管。' },
+    { who: 'elephant', text: '大象走得慢，可每一步都算数。' },
+    { who: 'cat', text: '电量百分之百，随时待命。' }
+  ];
+  var voiceTestIdx = 0;
+
   function openPause() {
     var st = S.settings;
+    var cur = A.voiceName ? A.voiceName('dino') : '';
     openModal('暂停一下', [
       '<div class="setting-row"><span>音效</span><div class="switch' + (st.sfx ? ' on' : '') + '" data-toggle="sfx"></div></div>',
       '<div class="setting-row"><span>语音朗读题目</span><div class="switch' + (st.tts ? ' on' : '') + '" data-toggle="tts"></div></div>',
       '<div class="setting-row"><span>背景音乐</span><div class="switch' + (st.bgm ? ' on' : '') + '" data-toggle="bgm"></div></div>',
+      '<div class="setting-row"><span>试听音色</span><button data-voice-test style="border:0;cursor:pointer;' +
+        'background:#F2A63B;color:#3A2B12;font-weight:800;font-size:15px;padding:9px 18px;border-radius:999px;' +
+        '-webkit-appearance:none;font-family:inherit">听一句</button></div>',
+      '<div style="font-size:13px;line-height:1.6;color:#8A7A60;padding:2px 4px 0">当前语音：' + (cur || '系统默认') +
+        '<br>想要更像真人，可在 iPad「设置 → 辅助功能 → 朗读内容 → 语音 → 中文」里下载增强/优质语音，再回来试听。</div>',
       '<div class="story-actions" style="justify-content:center;margin-top:18px">',
       '<button class="big-btn" data-act="resume">继续玩</button>',
       '<button class="big-btn ghost" data-act="reset">重新开始</button>',
@@ -1182,6 +1199,15 @@
         }
         return;
       }
+      var vt = e.target.closest ? e.target.closest('[data-voice-test]') : null;
+      if (vt) {
+        var t = VOICE_TEST[voiceTestIdx % VOICE_TEST.length];
+        voiceTestIdx++;
+        var nx = VOICE_TEST[voiceTestIdx % VOICE_TEST.length];
+        vt.textContent = '听一句 · ' + VOICE_LABEL[nx.who];
+        A.speak(t.text, t.who);
+        return;
+      }
       var sw = e.target.closest ? e.target.closest('[data-toggle]') : null;
       if (sw) {
         var k = sw.dataset.toggle;
@@ -1254,20 +1280,29 @@
   }
 
   /* ================= 启动 ================= */
+  /* 分段初始化：某一步在旧浏览器/隐私模式下抛错，不至于把后面全部拖死。
+     出错会把原因记到 window.__ERRS（单文件版会在屏幕顶上显示出来）。 */
   function init() {
-    load();
-    A.setSettings(S.settings);
-    fillIcons(document);
-    fitStage();
-    bind();
-    renderTop();
-    renderMap();
-    setScene('map');
-    setPanel('explore');
-    SP.preload();
-    requestAnimationFrame(loop);
+    var steps = [
+      ['读存档', load],
+      ['音频设置', function () { A.setSettings(S.settings); }],
+      ['图标', function () { fillIcons(document); }],
+      ['舞台缩放', fitStage],
+      ['绑定事件/摇杆', bind],
+      ['顶栏', renderTop],
+      ['地图', renderMap],
+      ['场景切换', function () { setScene('map'); setPanel('explore'); }],
+      ['预加载', function () { SP.preload(); }]
+    ];
+    for (var i = 0; i < steps.length; i++) {
+      try { steps[i][1](); } catch (err) {
+        if (window.__showErr) window.__showErr('初始化「' + steps[i][0] + '」失败：' + (err && err.message ? err.message : err));
+        if (window.console) console.error('[init]', steps[i][0], err);
+      }
+    }
+    try { requestAnimationFrame(loop); } catch (e2) {}
     window.addEventListener('pointerdown', function once() {
-      A.unlock();
+      try { A.unlock(); } catch (e3) {}
       window.removeEventListener('pointerdown', once);
     });
     /* iPad：转屏、Safari 地址栏伸缩、分屏都会改视口，需要重新适配舞台 */

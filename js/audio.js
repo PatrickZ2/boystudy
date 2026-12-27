@@ -8,16 +8,20 @@
   var settings = { sfx: true, bgm: false, tts: true };
   var bgmTimer = null, bgmStep = 0;
 
-  /* ---------- 每个角色的声音性格 ---------- */
+  /* ---------- 每个角色的声音性格 ----------
+     pitch/rate 是"叫声音效"用的（音高可以夸张，那是动物叫）；
+     ttsPitch/ttsRate 是"说话"用的，必须落在自然人声区间：
+     男声 0.72~0.90、女声/童声 1.05~1.30。超出这个范围，语音引擎会把共振峰一起拉歪，
+     听感立刻变成"变声器 / 电子音"，这就是之前机器味的主要来源。 */
   var VOICE = {
-    dino:     { pitch: 1.30, rate: 1.02, gain: 0.85, hat: 'bright' },
-    rabbit:   { pitch: 1.55, rate: 1.10, gain: 0.80, hat: 'chirp' },
-    fox:      { pitch: 1.38, rate: 1.04, gain: 0.82, hat: 'yip' },
-    cheetah:  { pitch: 1.12, rate: 1.16, gain: 0.88, hat: 'chirp' },
-    tiger:    { pitch: 0.78, rate: 0.94, gain: 1.00, hat: 'growl' },
-    lion:     { pitch: 0.62, rate: 0.90, gain: 1.00, hat: 'roar' },
-    elephant: { pitch: 0.50, rate: 0.86, gain: 0.95, hat: 'trumpet' },
-    cat:      { pitch: 1.62, rate: 1.06, gain: 0.72, hat: 'beep' }
+    dino:     { pitch: 1.30, rate: 1.02, ttsPitch: 1.10, ttsRate: 1.00, gain: 0.85, hat: 'bright' },
+    rabbit:   { pitch: 1.55, rate: 1.10, ttsPitch: 1.24, ttsRate: 1.06, gain: 0.80, hat: 'chirp' },
+    fox:      { pitch: 1.38, rate: 1.04, ttsPitch: 1.15, ttsRate: 1.02, gain: 0.82, hat: 'yip' },
+    cheetah:  { pitch: 1.12, rate: 1.16, ttsPitch: 1.04, ttsRate: 1.10, gain: 0.88, hat: 'chirp' },
+    tiger:    { pitch: 0.78, rate: 0.94, ttsPitch: 0.86, ttsRate: 0.93, gain: 1.00, hat: 'growl', deep: true },
+    lion:     { pitch: 0.62, rate: 0.90, ttsPitch: 0.80, ttsRate: 0.89, gain: 1.00, hat: 'roar', deep: true },
+    elephant: { pitch: 0.50, rate: 0.86, ttsPitch: 0.74, ttsRate: 0.85, gain: 0.95, hat: 'trumpet', deep: true },
+    cat:      { pitch: 1.62, rate: 1.06, ttsPitch: 1.28, ttsRate: 1.04, gain: 0.72, hat: 'beep' }
   };
   function profile(who) { return VOICE[who] || VOICE.dino; }
 
@@ -190,42 +194,122 @@
     if (sounds[name]) sounds[name]();
   }
 
-  function pickVoice(who) {
-    var list = (window.speechSynthesis.getVoices && window.speechSynthesis.getVoices()) || [];
-    var zh = list.filter(function (v) { return /zh[-_]CN|zh[-_]Hans/i.test(v.lang); });
-    if (!zh.length) return null;
-    /* 用不同嗓音把角色区分开：先按名字挑，挑不到就按角色序号错开 */
-    var prefer = {
-      dino: /Xiaoxiao|Huihui|Yaoyao|Tingting/i,
-      rabbit: /Xiaoyi|Yaoyao|Huihui/i,
-      fox: /Xiaoxiao|Tingting/i,
-      cheetah: /Yunxi|Kangkang|Yunjian/i,
-      tiger: /Yunyang|Kangkang/i,
-      lion: /Yunjian|Yunyang|Kangkang/i,
-      elephant: /Yunze|Kangkang/i,
-      cat: /Xiaoyi|Xiaoxiao/i
-    };
-    var re = prefer[who];
-    if (re) for (var i = 0; i < zh.length; i++) if (re.test(zh[i].name)) return zh[i];
-    var seed = (who || '').length;
-    return zh[seed % zh.length];
+  /* ---------- 语音朗读（TTS）：让机器嗓音尽量像人 ----------
+     三条原则，缺一条都会"电子味"：
+     ① 音高/语速只在自然人声区间内微调，不再用 0.5 / 1.6 这种极端变调；
+     ② 优先选系统里质量最高的中文语音（Apple「设置 → 辅助功能 → 朗读内容 → 语音」里下载的
+        增强/优质语音，名字通常带 Enhanced / Premium，效果接近真人；没下载时只能用基础版）；
+     ③ 按句末标点断句、句间留真实停顿，避免一口气念到底的机械感。 */
+
+  var voiceList = null;
+  var voicePicked = {};
+
+  function allVoices() {
+    if (voiceList && voiceList.length) return voiceList;
+    var l = [];
+    try { l = (window.speechSynthesis && window.speechSynthesis.getVoices()) || []; } catch (e) {}
+    if (l.length) voiceList = l;
+    return l;
   }
 
-  /* TTS：每个角色自己的音高/语速；who 传角色 id（dino/rabbit/lion…） */
+  /* 给每个中文语音打分：语言对不对、是不是增强版、性别合不合角色 */
+  function scoreVoice(v, wantDeep) {
+    var n = (v.name || '') + ' ' + (v.voiceURI || '');
+    if (!/^zh/i.test(v.lang || '')) return -1;
+    var s = 0;
+    if (/^zh[-_]CN/i.test(v.lang)) s += 40;
+    else if (/zh[-_](Hans|SG)/i.test(v.lang)) s += 28;
+    else s += 12;
+    if (/Enhanced|Premium|增强|优质|Neural/i.test(n)) s += 60;
+    if (v.localService) s += 6;
+    if (wantDeep) {
+      if (/Yunyang|Yunjian|Yunze|Yunxi|Kangkang|Li-?mu/i.test(n)) s += 24;
+    } else {
+      if (/Xiaoxiao|Ting-?Ting|Tingting|Mei-?Jia|Yaoyao|Xiaoyi|Sin-?Ji|Yu-?shu|Shan-?Shan/i.test(n)) s += 20;
+    }
+    return s;
+  }
+
+  function pickVoice(who) {
+    if (voicePicked[who]) return voicePicked[who];
+    var list = allVoices();
+    if (!list.length) return null;
+    var p = profile(who), best = null, bestS = 0;
+    for (var i = 0; i < list.length; i++) {
+      var s = scoreVoice(list[i], !!p.deep);
+      if (s > bestS) { bestS = s; best = list[i]; }
+    }
+    if (best) voicePicked[who] = best;
+    return best;
+  }
+
+  /* 按句末标点切句，逗号留在句内交给引擎自己处理（切太碎会让每句都变成陈述句调，更假） */
+  function sentences(text) {
+    var out = [], buf = '';
+    for (var i = 0; i < text.length; i++) {
+      var ch = text.charAt(i);
+      buf += ch;
+      if ('。！？!?；;'.indexOf(ch) >= 0) {
+        if (buf.trim()) out.push(buf.trim());
+        buf = '';
+      }
+    }
+    if (buf.trim()) out.push(buf.trim());
+    return out.length ? out : [text];
+  }
+
+  var speakToken = 0;
+
+  /* TTS：who 传角色 id（dino/rabbit/lion…） */
   function speak(text, who) {
     if (!settings.tts || !text || !('speechSynthesis' in window)) return;
     try {
-      window.speechSynthesis.cancel();
       var p = profile(who);
-      var u = new SpeechSynthesisUtterance(text.replace(/[～~]/g, '，'));
-      u.lang = 'zh-CN';
-      u.rate = p.rate * 0.92;
-      u.pitch = Math.max(0.4, Math.min(1.9, p.pitch));
-      u.volume = 0.95;
+      var segs = sentences(String(text).replace(/[～~]/g, '，'));
+      var token = ++speakToken;
       var v = pickVoice(who);
-      if (v) u.voice = v;
-      window.speechSynthesis.speak(u);
+      try { window.speechSynthesis.cancel(); } catch (e) {}
+      var i = 0;
+
+      function step() {
+        if (token !== speakToken || i >= segs.length) return;
+        var s = segs[i++];
+        var u = new SpeechSynthesisUtterance(s);
+        u.lang = 'zh-CN';
+        u.rate = Math.max(0.7, Math.min(1.2, p.ttsRate || 1));
+        u.pitch = Math.max(0.7, Math.min(1.35, p.ttsPitch || 1));
+        u.volume = 1;
+        if (v) u.voice = v;
+
+        var done = false, guard = null;
+        function next() {
+          if (done) return;
+          done = true;
+          if (guard) clearTimeout(guard);
+          var gap = /[。！？!?；;]$/.test(s) ? 170 : 60;
+          setTimeout(function () { if (token === speakToken) step(); }, gap);
+        }
+        u.onend = next;
+        u.onerror = next;
+        /* iOS 上 onend 偶尔不回调（长句/切后台），用时长估算兜底，避免整段卡死 */
+        guard = setTimeout(next, 900 + s.length * 300 / u.rate);
+        try { window.speechSynthesis.speak(u); } catch (e) { next(); }
+      }
+      /* iOS 上紧接着 cancel 立刻 speak 常常吞掉第一个字，让出 40ms */
+      setTimeout(step, 40);
     } catch (e) { /* 没语音就静默降级 */ }
+  }
+
+  /* 语音列表是异步加载的：首次可能为空，加载完要清掉缓存重挑 */
+  if ('speechSynthesis' in window) {
+    try {
+      if (!allVoices().length) {
+        window.speechSynthesis.addEventListener('voiceschanged', function () {
+          voiceList = null;
+          voicePicked = {};
+        });
+      }
+    } catch (e) {}
   }
 
   function stopSpeak() {
@@ -264,6 +348,7 @@
     cry: cry,
     stopSpeak: stopSpeak,
     unlock: ensure,
+    voiceName: function (who) { var v = pickVoice(who); return v ? v.name : ''; },
     setSettings: function (s) {
       settings.sfx = !!s.sfx;
       settings.tts = !!s.tts;
