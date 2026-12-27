@@ -86,7 +86,21 @@ node ai-proxy/server.js        # http://127.0.0.1:8787/health
 - 前端 `js/ai-questions.js` 只认本机 `127.0.0.1` 代理，**永远不会包含 key**；拉到的新题会缓存进 localStorage，断网继续用。
 - 控制台里 `AIQ.enable()` / `AIQ.disable()` / `AIQ.count()` 可随时开关和查看。
 
-## iPad 上怎么玩（三条路，按可靠性排）
+## iPad 上怎么玩（四条路，按可靠性排）
+
+**⓪ CDN 单文件直链（最省事：不用电脑、不用装 App，扫码就玩）**
+
+`https://aka.doubaocdn.com/s/F1Ey7G4S0u` —— 4.4 MB 单文件，图全部内联，国内下载约 2 秒。
+
+这一版专门为 iPad 做了两处兼容处理：
+
+| 项 | 桌面版 | iPad 兼容版 |
+|---|---|---|
+| 角色图 | WebP | 调色板 PNG（iOS 14 以下也能解） |
+| 背景图 | WebP 1920×1080 | JPEG 1280×720（progressive） |
+| 单文件 | 8.65 MB | 4.43 MB |
+
+页面顶部植入了自检条：如果 3 秒后图片大面积失败，会直接把「图片数/失败数、`__ASSETS` 是否注入、浏览器是否支持 webp、UA」打在屏幕最上方，截图就能定位原因。
 
 **① 局域网（最快、能存档，推荐日常用）**
 
@@ -109,8 +123,11 @@ node ai-proxy/server.js        # http://127.0.0.1:8787/health
 ### 重新生成离线单文件
 
 ```powershell
-python …\v2_single_file.py     # 读 index.html + css/js + assets，内联成一个 html
+python …\v2_single_file.py            # 原画质 webp 版 → 小焰龙-离线单文件.html（8.6 MB）
+python …\v2_single_file.py compat     # iPad 兼容版 → 小焰龙-iPad兼容版.html（4.4 MB）
 ```
+
+兼容版资源由 `v2_compat_assets.py` 预先生成到 `compat\{char,bg}`（角色 480 高调色板 PNG、背景 1280×720 JPEG q72）。
 
 ## 目录
 
