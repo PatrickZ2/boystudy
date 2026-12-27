@@ -5,6 +5,12 @@
 window.GameSprites = (function () {
   var BASE = 'assets/char/';
 
+  /* 单文件离线版会把图片内联成 data URI 塞进 window.__ASSETS；
+     有表就查表，没有就按原相对路径加载（网页版走这条） */
+  function assetUrl(p) {
+    return (window.__ASSETS && window.__ASSETS[p]) ? window.__ASSETS[p] : p;
+  }
+
   function cyc(a, b, c) { return [a, b, a, c]; }
   /* 只有两张待机帧的新伙伴：A-B 交替呼吸，4fps → 500ms 一个完整循环 */
   function cyc2(a, b) { return [a, b]; }
@@ -91,7 +97,7 @@ window.GameSprites = (function () {
     host.dataset.char = name;
     var html = '';
     allFiles(name).forEach(function (src) {
-      html += '<img data-src="' + src + '" src="' + src + '" alt="" draggable="false">';
+      html += '<img data-src="' + src + '" src="' + assetUrl(src) + '" alt="" draggable="false">';
     });
     host.innerHTML = html;
     host.dataset.state = '';
@@ -144,7 +150,7 @@ window.GameSprites = (function () {
       'assets/bg/map3.webp', 'assets/bg/map4.webp', 'assets/bg/map5.webp',
       'assets/bg/map6.webp', 'assets/bg/map7.webp', 'assets/bg/map8.webp',
       'assets/bg/map9.webp', 'assets/bg/map10.webp'].forEach(function (p) { list.push(p); });
-    list.forEach(function (src) { var im = new Image(); im.src = src; });
+    list.forEach(function (src) { var im = new Image(); im.src = assetUrl(src); });
   }
 
   return {

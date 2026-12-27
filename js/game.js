@@ -52,6 +52,9 @@
     }
   }
 
+  /* 单文件离线版把图片内联进 window.__ASSETS，网页版则按原路径加载 */
+  function assetUrl(p) { return (window.__ASSETS && window.__ASSETS[p]) ? window.__ASSETS[p] : p; }
+
   function fitStage() {
     var s = Math.min(window.innerWidth / 1280, window.innerHeight / 720);
     $('stage').style.transform = 'scale(' + s.toFixed(4) + ')';
@@ -181,7 +184,7 @@
     var p = ch.points;
     var items = $('map-items'), actors = $('map-actors');
     var mbg = $('map-bg');
-    mbg.style.backgroundImage = 'url(' + ((ch.bg && ch.bg.map) || 'assets/bg/map.webp') + ')';
+    mbg.style.backgroundImage = 'url(' + assetUrl((ch.bg && ch.bg.map) || 'assets/bg/map.webp') + ')';
     mbg.style.backgroundSize = 'cover';
     mbg.style.backgroundPosition = '50% 62%';
     items.innerHTML = '';
@@ -461,7 +464,7 @@
     };
     setScene('battle');
     var bg = $('battle-bg');
-    bg.style.backgroundImage = 'url(' + ((ch.bg && ch.bg.battle) || 'assets/bg/battle.webp') + ')';
+    bg.style.backgroundImage = 'url(' + assetUrl((ch.bg && ch.bg.battle) || 'assets/bg/battle.webp') + ')';
     /* 3 章以后直接用地图原图当战斗背景，放大裁一块当地面，省一份素材也不违和 */
     bg.style.backgroundSize = (ch.bg && ch.bg.zoom) ? '150%' : 'cover';
     bg.style.backgroundPosition = (ch.bg && ch.bg.zoom) ? '50% 72%' : '50% 76%';
@@ -891,7 +894,7 @@
     S.story = { kind: kind, step: 0 };
     setScene('story');
     var sbg = $('story-bg');
-    sbg.style.backgroundImage = 'url(' + ((ch.bg && ch.bg.story) || 'assets/bg/story.webp') + ')';
+    sbg.style.backgroundImage = 'url(' + assetUrl((ch.bg && ch.bg.story) || 'assets/bg/story.webp') + ')';
     sbg.style.backgroundSize = (ch.bg && ch.bg.zoom) ? '150%' : 'cover';
     sbg.style.backgroundPosition = (ch.bg && ch.bg.zoom) ? '50% 66%' : '50% 68%';
 
@@ -1043,7 +1046,7 @@
       var unlocked = m.id === 'dino' || m.id === 'cat' || S.defeated.indexOf(m.id) >= 0;
       html += '<div class="mon-card">' +
         '<div class="portrait' + (unlocked ? '' : ' unknown') + '">' +
-        '<img src="assets/char/' + m.id + '_idle.webp" alt=""></div>' +
+        '<img src="' + assetUrl('assets/char/' + m.id + '_idle.webp') + '" alt=""></div>' +
         '<div class="info"><b>' + m.name + '</b><p>' + (unlocked ? m.desc : '还没有遇见它，继续往前走就能认识新伙伴。') + '</p></div>' +
         '<div class="tag' + (unlocked ? '' : ' locked') + '">' + (unlocked ? '已认识' : '待遇见') + '</div>' +
         '</div>';

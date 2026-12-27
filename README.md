@@ -86,6 +86,32 @@ node ai-proxy/server.js        # http://127.0.0.1:8787/health
 - 前端 `js/ai-questions.js` 只认本机 `127.0.0.1` 代理，**永远不会包含 key**；拉到的新题会缓存进 localStorage，断网继续用。
 - 控制台里 `AIQ.enable()` / `AIQ.disable()` / `AIQ.count()` 可随时开关和查看。
 
+## iPad 上怎么玩（三条路，按可靠性排）
+
+**① 局域网（最快、能存档，推荐日常用）**
+
+电脑上双击 `启动游戏服务.bat`，iPad 连同一个 Wi-Fi，打开窗口里打印的地址（形如 `http://192.168.0.113:8080/index.html`）。实测本机 Wi-Fi 下资源基本秒开。缺点是电脑得开着。
+
+**② 离线单文件（不用电脑、不用网）**
+
+`小焰龙-离线单文件.html`（约 8.6 MB，50 张图全部内联成 base64，零外部依赖，双击就能玩）。
+
+传法：AirDrop / 微信"文件" / iCloud 云盘任意一种。打开方式：
+
+- iPad「文件」App 直接点 html 只会 Quick Look 预览，**不执行 JS**，别走这条；
+- 装个免费 App **Documents by Readdle**（或 Koder / Textastic），把 html 放进去，用它内置浏览器打开 —— 完整可玩；
+- 或者先在电脑上双击确认没问题，再传到 iPad。
+
+**③ GitHub Pages（公网，国内速度不行）**
+
+`https://patrickz2.github.io/boystudy/` 能开，但国内实测 **约 9 KB/s**（387 KB 一张背景要 41 秒，整包 7 MB 首开十几分钟），iPad 上基本等于一直转圈。要用公网建议换国内托管（Gitee Pages / 阿里云 OSS / 腾讯云 COS），把整包传上去即可，代码一行不用改。
+
+### 重新生成离线单文件
+
+```powershell
+python …\v2_single_file.py     # 读 index.html + css/js + assets，内联成一个 html
+```
+
 ## 目录
 
 ```
