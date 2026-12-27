@@ -60,15 +60,15 @@ py -m http.server 8080 --bind 0.0.0.0
 
 ## 部署到 GitHub Pages
 
-仓库里已经带了 `.github/workflows/pages.yml`，推到 GitHub 后无需手动点设置：
+已经上线：**https://patrickz2.github.io/boystudy/**（仓库 `PatrickZ2/boystudy`，每次 push 到 `main` 自动重新发布，约 40 秒生效）。
+
+仓库里带了 `.github/workflows/pages.yml`，改动后只需：
 
 ```bash
-git remote add origin https://github.com/PatrickZ2/boystudy.git
-git push -u origin main
+git add -A && git commit -m "改了什么" && git push
 ```
 
-第一次 push 会弹 GitHub 登录窗口，登录后 Actions 自动发布，地址形如
-`https://patrickz2.github.io/boystudy/`。
+iPad / 手机上打开线上地址 → 分享 →「添加到主屏幕」，`manifest` 里已声明 `landscape` + `fullscreen` + 180/512 图标，装出来就是一个横屏全屏的 App。
 
 ## 可选：接 DeepSeek 动态出题
 
