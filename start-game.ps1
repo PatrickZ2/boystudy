@@ -38,6 +38,21 @@ Write-Host '   这个黑窗口关掉，服务就停止（游戏也就打不开�
 Write-Host '=========================================================' -ForegroundColor Green
 Write-Host ''
 
+# ---- 检查防火墙：没有放行 8080，iPad 一定连不上 ----
+$ruleName = 'Xiaoyanlong-Game-8080'
+$ruleOk = $false
+try {
+    $out = netsh advfirewall firewall show rule name="$ruleName" 2>&1 | Out-String
+    $ruleOk = $out -match 'Enabled:\s+Yes'
+} catch { }
+if (-not $ruleOk) {
+    Write-Host '  ！这台电脑的防火墙还没放行 8080 端口，iPad 会一直转圈打不开。' -ForegroundColor Red
+    Write-Host '    右键开始菜单 →「终端(管理员)」，粘贴这一行执行一次即可（以后不用再做）：' -ForegroundColor Yellow
+    Write-Host ''
+    Write-Host "    netsh advfirewall firewall add rule name=`"$ruleName`" dir=in action=allow protocol=TCP localport=$port profile=any" -ForegroundColor White
+    Write-Host ''
+}
+
 # ---- 端口已占用说明已经开过了 ----
 $busy = Get-NetTCPConnection -State Listen -LocalPort $port -ErrorAction SilentlyContinue
 if ($busy) {
